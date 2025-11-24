@@ -1,0 +1,267 @@
+@import url('https://fonts.googleapis.com/css2?family=Sometype+Mono:ital,wght@0,400..700;1,400..700&display=swap');
+
+body {
+  /* the font needs to be monospaced */
+  font-family: "Sometype Mono", sans-serif;
+}
+
+:root {
+  font-size: clamp(1.5rem, 2vw + 1rem, 2.5rem);
+  --clr-bg: #020617;
+  --clr-text: #fff;
+  
+  --s: 8em;
+}
+
+html {
+  overflow: hidden;
+}
+
+body {
+  height: 100svh;
+
+  display: grid;
+  place-items: center;
+
+  background: var(--clr-bg);
+  color: var(--clr-text);
+
+  padding: 1em;
+  
+  perspective: 1200px;
+  transform-style: preserve-3d;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+
+@property --a {
+  inherits: true;
+  syntax: "<angle>";
+  initial-value: 0deg;
+}
+
+@keyframes speen {
+  to { --a: 1turn; }
+}
+
+
+main {
+  --txt: attr(aria-label) " ";
+  --t2: var(--txt) var(--txt) var(--txt) var(--txt) var(--txt);
+  --t3: var(--t2) var(--t2) var(--t2) var(--t2) var(--t2);
+  --t: var(--t3) var(--t3) var(--t3) var(--t3) var(--t3);
+  
+  --rx: calc(var(--a) * 3);
+  --ry: calc(var(--a) * -2);
+  
+/*   --rx: 45deg; --ry: 45deg; */
+  
+  --tilt-x: 180deg;
+  --tilt-y: var(--tilt-x);
+  --rx: calc(var(--tilt-y, 0deg) * var(--n-y, 0) * -1);
+  --ry: calc(var(--tilt-x, 0deg) * var(--n-x, 0));
+  
+  /*   disable interpolation to increase fps */
+  transition: transform 2000ms cubic-bezier(.03,.98,.52,.99);
+  will-change: transform;
+  
+  max-width: 15rem;  
+  transform: rotatey(var(--ry)) rotatex(var(--rx));
+  --r_invert: skew(0);
+  --r_invert: rotatex(calc(var(--rx) * -1)) rotatey(calc(var(--ry) * -1));
+  transform-style: preserve-3d;
+  animation: speen 40s infinite linear;
+  
+  font-size: 0.7em;
+  pointer-events: none;
+}
+
+main span {
+  display: block;
+  transform-style: preserve-3d;
+}
+
+main i {
+  position: absolute;
+  will-change: transform;
+  width: 1ch;
+  display: inline-block;
+  overflow: hidden;
+  white-space: nowrap;
+  
+  --i: sibling-index();
+  --n: calc(var(--i) / sibling-count());
+  --spd: 2;
+  --_spd: var(--spd);
+  --theta: calc(var(--n) * 1turn + var(--a) * var(--_spd));
+  
+/*   color: var(--clr, #fff); */
+  
+  &::after {
+    content: var(--t); 
+    content: var(--t) / '';
+    translate: calc((sibling-index() - 1) * -1ch) 0em;
+    position: relative;
+    display: inline-block;
+  }
+}
+
+body::before {
+/* todo better clipping */
+    content: '';
+    inset: 0;
+    background: rgb(from var(--clr-bg) r g b / 0.8);
+    position: absolute;
+}
+
+
+i {
+  
+  [🟢] & {
+    --clr: #0f0;
+    transform:
+      translateX(calc(
+        var(--s) * sin(var(--theta))
+      ))
+      translateZ(calc(
+        var(--s) * cos(var(--theta))
+      ))
+      var(--r_invert)
+    ;
+  }
+  
+  [🔵] & {
+    --clr: #00f;
+    transform:
+      translateY(calc(
+        var(--s) * sin(var(--theta))
+      ))
+      translateZ(calc(
+        var(--s) * cos(var(--theta))
+      ))
+      var(--r_invert)
+    ;
+  }
+  
+  [➰] & {
+    --_r: 2em;
+    --d: 3em;
+    --_A: calc(var(--s) - var(--_r));
+
+    --_spd: calc(var(--spd) / 2);
+
+    /* slightly off still.. */
+    --_c: calc((sqrt(3) / 2) * var(--s));
+
+    transform:
+      translateX(calc(
+        var(--_A) * sin(var(--theta)) 
+        + var(--d) * sin(3 * var(--theta))
+      ))
+      translateY(calc(
+        var(--_A) * cos(var(--theta)) 
+        - var(--d) * cos(3 * var(--theta))
+      ))
+      translateZ(calc( 
+        var(--_c) * cos(2 * var(--theta))
+      ))
+      var(--r_invert)
+    ;
+  }
+}
+
+
+/* 3D tilt */
+
+@property --n-x {
+  inherits: true;
+  syntax: "<number>";
+  initial-value: -1;
+}
+@property --n-y {
+  inherits: true;
+  syntax: "<number>";
+  initial-value: -1;
+}
+
+@keyframes --n-x {0% {--n-x: 1;}}
+@keyframes --n-y {0% {--n-y: 1;}}
+
+:root {
+  timeline-scope: --n-x, --n-y;
+  animation: linear both;
+  animation-name: --n-x, --n-y;
+  animation-timeline: --n-x, --n-y;
+  animation-range: entry 100% exit 0%;
+}
+
+[🖱️] {
+  position: absolute;
+  inset: -2em;
+  overflow: hidden;
+  z-index: 99;
+  scale: 1.5;
+  
+  container-type: size;
+  
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto 1fr;
+  
+  opacity: 0;
+  transition: opacity .15s;
+  &:hover {
+    opacity: 1;
+  }
+  
+  [⚪] {
+    display: block;
+    width: 50cqi;
+    height: 50cqb;
+    max-inline-size: 100cqi;
+    max-block-size: 100cqb;
+    resize: both;
+    overflow: hidden;
+    transform: translateZ(1px);
+    &::-webkit-resizer
+    , &::before
+    {
+/*       content: ''; */
+      background: #fff8;
+      border-radius: 99em;
+      box-shadow: 0 0 6px 8px #0004;
+      outline: 20px solid #fff4;
+      will-change: transform;
+    }
+  }
+  
+  &::before, 
+  &::after {
+    content: '';
+    display: block;
+    pointer-events: none;
+    position: absolute;
+  }
+  
+  &::before {
+    align-self: end;
+    justify-self: start;
+    grid-area: 1 / 2;
+    width: 200cqi;
+    left: -100cqi;
+    view-timeline: --n-x inline;
+  } 
+  &::after {
+    align-self: start;
+    justify-self: end;
+    grid-area: 2 / 1;
+    height: 200cqb;
+    top: -100cqb;
+    view-timeline: --n-y block;
+  }
+}
